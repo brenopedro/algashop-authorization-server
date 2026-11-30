@@ -11,4 +11,6 @@ public interface SecurityCheckApplicationService {
     boolean isMachineAuthenticated();
     boolean canAccessOwnProfile();
     boolean canRegisterUserOfType(AuthUserType registrationType);
+    boolean canEditUser(AuthUserType editType, UUID editUserId);
+    boolean canChangeUserType(AuthUserType currentType, AuthUserType newType);
 }
