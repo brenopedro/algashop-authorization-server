@@ -29,6 +29,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class AuthorizationServerSecurityConfig {
 
+    public static final String LOGIN = "/login";
     private final OidcUserInfoMapper oidcUserInfoMapper;
     private final OidcLogoutAuthenticationSuccessHandler oidcLogoutAuthenticationSuccessHandler;
     private final AlgaShopSecurityProperties properties;
@@ -51,11 +52,13 @@ public class AuthorizationServerSecurityConfig {
                         oidcConfigurer -> oidcConfigurer
                                 .logoutEndpoint(logout -> logout.logoutResponseHandler(oidcLogoutAuthenticationSuccessHandler))
                                 .userInfoEndpoint(userInfo -> userInfo.userInfoMapper(oidcUserInfoMapper)))
-                        .authorizationEndpoint(endpoint -> endpoint.authenticationProviders(this::customizeAuthenticationProviders))
+                        .authorizationEndpoint(endpoint -> endpoint.authenticationProviders(this::customizeAuthenticationProviders)
+                                .consentPage("/oauth2/consent")
+                        )
                 )
                 .authorizeHttpRequests(authorize -> authorize.anyRequest().authenticated())
                 .exceptionHandling(exceptions -> exceptions.defaultAuthenticationEntryPointFor(
-                        new LoginUrlAuthenticationEntryPoint("/login"),
+                        new LoginUrlAuthenticationEntryPoint(LOGIN),
                         new MediaTypeRequestMatcher(MediaType.TEXT_HTML)
                 ));
         return httpSecurity.build();
@@ -86,8 +89,12 @@ public class AuthorizationServerSecurityConfig {
     @Bean
     @Order(3)
     public SecurityFilterChain defaultSecurityFilterChain(HttpSecurity httpSecurity) {
-        httpSecurity.authorizeHttpRequests(authorize -> authorize.anyRequest().authenticated())
-                .formLogin(Customizer.withDefaults());
+        httpSecurity.authorizeHttpRequests(authorize -> authorize
+                        .requestMatchers(LOGIN, "/forgot-password", "/css/**", "/js/**", "/img/**", "/favicon.ico").permitAll()
+                        .anyRequest().authenticated())
+                .formLogin(c -> c.loginPage(LOGIN)
+                        .defaultSuccessUrl(properties.getDefaultRedirectUri())
+                        .permitAll());
         return httpSecurity.build();
     }
 }

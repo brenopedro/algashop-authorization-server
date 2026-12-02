@@ -19,6 +19,9 @@ import java.util.List;
 @ConfigurationProperties("algashop.security")
 public class AlgaShopSecurityProperties {
 
+    @NotBlank
+    private String defaultRedirectUri;
+
     @Valid
     @NotNull
     private CorsProperties cors;
