@@ -1,6 +1,6 @@
 package com.algaworks.algashop.authorizationserver.application.user.management;
 
-import com.algaworks.algashop.authorizationserver.application.security.SecurityCheckApplicationService;
+import com.algaworks.algashop.authorizationserver.application.security.SecurityChecks;
 import com.algaworks.algashop.authorizationserver.application.user.query.AuthUserNotFoundException;
 import com.algaworks.algashop.authorizationserver.application.user.query.AuthUserOutput;
 import com.algaworks.algashop.authorizationserver.domain.model.user.AuthUser;
@@ -23,10 +23,10 @@ public class AuthUserManagementApplicationService {
 
     private final AuthUserRepository authUserRepository;
     private final PasswordEncoder passwordEncoder;
-    private final SecurityCheckApplicationService securityCheck;
+    private final SecurityChecks securityChecks;
 
     public AuthUserOutput create(AuthUserInput input) {
-        if (!securityCheck.canRegisterUserOfType(input.getType())) {
+        if (!securityChecks.canRegisterUserOfType(input.getType())) {
             throw new AccessDeniedException("Cannot register user of type: " + input.getType());
         }
         if (authUserRepository.existsByEmail(input.getEmail())) {
@@ -57,11 +57,11 @@ public class AuthUserManagementApplicationService {
     }
 
     private void verifyCanEditUser(AuthUser authUser, AuthUserUpdateInput input) {
-        if (!securityCheck.canEditUser(authUser.getType(), authUser.getId())) {
+        if (!securityChecks.canEditUser(authUser.getType(), authUser.getId())) {
             throw new AccessDeniedException("Cannot edit user of type: " + authUser.getType());
         }
 
-        if (!securityCheck.canChangeUserType(authUser.getType(), input.getType())) {
+        if (!securityChecks.canChangeUserType(authUser.getType(), input.getType())) {
             throw new AccessDeniedException("Cannot change user type from " + authUser.getType() + " to " + input.getType());
         }
     }
