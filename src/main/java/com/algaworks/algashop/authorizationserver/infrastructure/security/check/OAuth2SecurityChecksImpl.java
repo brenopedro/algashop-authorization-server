@@ -126,7 +126,7 @@ public class OAuth2SecurityChecksImpl implements SecurityChecks {
     private Authentication getAuthentication() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null) {
-            throw new IllegalArgumentException("No authentication found");
+            throw new IllegalStateException("No authentication found");
         }
         return authentication;
     }

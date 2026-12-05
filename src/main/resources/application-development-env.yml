@@ -1,4 +1,7 @@
 spring:
+  mail:
+    host: localhost
+    port: 1025
   session:
     store-type: jdbc
     timeout: 30m
@@ -143,6 +146,13 @@ spring:
               authorization-code-time-to-live: 2m
 
 algashop:
+  user-account:
+    token:
+      activation-ttl: PT24H
+      password-reset-ttl: PT2H
+    mail:
+      from: AlgaShop <no-reply@algashop.com>
+      password-change-url: http://auth.algashop.local:8081/change-password
   security:
     defaultRedirectUri: http://algashop.local:9080
     cors:

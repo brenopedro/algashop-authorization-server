@@ -1,29 +1,32 @@
 package com.algaworks.algashop.authorizationserver.application.user.management;
 
 import com.algaworks.algashop.authorizationserver.application.security.SecurityChecks;
+import com.algaworks.algashop.authorizationserver.application.user.UserAccountProperties;
+import com.algaworks.algashop.authorizationserver.application.user.mail.AuthUserMailSender;
 import com.algaworks.algashop.authorizationserver.application.user.query.AuthUserNotFoundException;
 import com.algaworks.algashop.authorizationserver.application.user.query.AuthUserOutput;
 import com.algaworks.algashop.authorizationserver.domain.model.user.AuthUser;
+import com.algaworks.algashop.authorizationserver.domain.model.user.AuthUserPasswordManager;
 import com.algaworks.algashop.authorizationserver.domain.model.user.AuthUserRepository;
+import com.algaworks.algashop.authorizationserver.domain.model.user.VerificationTokenHasher;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.RandomStringUtils;
 import org.springframework.security.access.AccessDeniedException;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.UUID;
 
-@Slf4j
 @Service
 @Transactional
 @RequiredArgsConstructor
 public class AuthUserManagementApplicationService {
 
     private final AuthUserRepository authUserRepository;
-    private final PasswordEncoder passwordEncoder;
     private final SecurityChecks securityChecks;
+    private final UserAccountProperties accountProperties;
+    private final AuthUserPasswordManager passwordManager;
+    private final VerificationTokenHasher tokenHasher;
+    private final AuthUserMailSender authUserMailSender;
 
     public AuthUserOutput create(AuthUserInput input) {
         if (!securityChecks.canRegisterUserOfType(input.getType())) {
@@ -33,12 +36,13 @@ public class AuthUserManagementApplicationService {
             throw new AuthUserEmailAlreadyInUseException(input.getEmail());
         }
 
-        String tempPassword = RandomStringUtils.secure().nextAlphanumeric(12);
-        log.info("Generated temporary password for user {}: {}", input.getEmail(), tempPassword); // TODO: send via email
+        AuthUser authUser = AuthUser.brandNew(input.getEmail(),
+                input.getName(),
+                input.getType(),
+                passwordManager);
 
-        String passwordHash = passwordEncoder.encode(tempPassword);
-
-        AuthUser authUser = AuthUser.brandNew(input.getEmail(), input.getName(), input.getType(), passwordHash);
+        String plainToken = authUser.generateVerificationToken(accountProperties.getToken().getActivationTtl(), tokenHasher);
+        authUserMailSender.sendActivationEmail(authUser, plainToken);
 
         return AuthUserOutput.from(authUserRepository.save(authUser));
     }

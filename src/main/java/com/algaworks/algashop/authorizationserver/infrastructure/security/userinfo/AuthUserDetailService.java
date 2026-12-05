@@ -21,7 +21,7 @@ public class AuthUserDetailService implements UserDetailsService {
                 new UsernameNotFoundException("User not found " + email));
         return User.withUsername(email)
                 .password(user.getPassword())
-                .disabled(!user.isEnabled())
+                .disabled(user.isDisabled())
                 .build();
     }
 }
