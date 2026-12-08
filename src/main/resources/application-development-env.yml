@@ -108,7 +108,8 @@ spring:
               scopes:
                 - products:read
                 - categories:read
-                - customers:write
+                - users:write
+                - shipping-costs:preview
             token:
               access-token-time-to-live: 5m
               access-token-format: self-contained
