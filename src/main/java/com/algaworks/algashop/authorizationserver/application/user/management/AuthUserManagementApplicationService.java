@@ -60,6 +60,18 @@ public class AuthUserManagementApplicationService {
         return AuthUserOutput.from(authUserRepository.save(user));
     }
 
+    public AuthUserOutput update(UUID userId, MyUserUpdateInput input) {
+        AuthUser user = authUserRepository.findById(userId)
+                .orElseThrow(() -> new AuthUserNotFoundException(userId));
+
+        if(!securityChecks.canEditUser(user.getType(), userId))
+            throw new AccessDeniedException("Cannot edit user of type: " + user.getType());
+
+        user.setName(input.getName());
+
+        return AuthUserOutput.from(authUserRepository.save(user));
+    }
+
     private void verifyCanEditUser(AuthUser authUser, AuthUserUpdateInput input) {
         if (!securityChecks.canEditUser(authUser.getType(), authUser.getId())) {
             throw new AccessDeniedException("Cannot edit user of type: " + authUser.getType());
