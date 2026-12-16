@@ -1,9 +1,12 @@
 spring:
   config:
     import:
-      - aws-secretsmanager: /secret/algashop/authorization-server/database?prefix=auth.secrets.datasource.
+      - aws-secretsmanager:/secret/algashop/authorization-server/database?prefix=auth.secrets.datasource.
   cloud:
     aws:
+      credentials:
+        access-key: LSIAQAAAAAAVNCBMPNSG
+        secret-key: test
       region:
         static: us-east-1
       endpoint: http://algashop-localstack:4566
