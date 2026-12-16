@@ -1,4 +1,12 @@
 spring:
+  config:
+    import:
+      - aws-secretsmanager: /secret/algashop/authorization-server/database?prefix=auth.secrets.datasource.
+  cloud:
+    aws:
+      region:
+        static: us-east-1
+      endpoint: http://algashop-localstack:4566
   mail:
     host: localhost
     port: 1025
@@ -7,8 +15,8 @@ spring:
     timeout: 30m
   datasource:
     url: jdbc:postgresql://localhost:5432/authorization_server
-    username: postgres
-    password: postgres
+    username: ${auth.secrets.datasource.username}
+    password: ${auth.secrets.datasource.password}
   jpa:
     show-sql: true
   flyway:
@@ -166,6 +174,15 @@ algashop:
     csp:
       policy-directives: frame-ancestors 'self' http://admin.algashop.local:4200 http://auth.algashop.local:8081
 
-logging:
-  level:
-    org.springframework.security: TRACE
+management:
+  info:
+    env.enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health,info,env
+  endpoint:
+    health:
+      show-details: always
+    env:
+      show-values: always
