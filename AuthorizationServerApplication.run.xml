@@ -2,6 +2,7 @@
   <configuration default="false" name="AuthorizationServerApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
     <option name="ALTERNATIVE_JRE_PATH" value="temurin-25" />
     <module name="authorization-server.main" />
+    <option name="SHORTEN_COMMAND_LINE" value="ARGS_FILE" />
     <option name="SPRING_BOOT_MAIN_CLASS" value="com.algaworks.algashop.authorizationserver.AuthorizationServerApplication" />
     <method v="2">
       <option name="Make" enabled="true" />
