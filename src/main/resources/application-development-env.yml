@@ -171,6 +171,9 @@ algashop:
 logging:
   level:
     org.springframework.security: ${auth.params.logging.security-level}
+    com.netflix.discovery.DiscoveryClient: OFF
+    com.netflix.discovery: OFF
+    com.netflix.eureka: OFF
 
 management:
   info:
@@ -191,7 +194,7 @@ management:
 eureka:
   client:
     service-url:
-      defaultZone: http://service-registry:8761/eureka
+      defaultZone: ${shared.params.service-registry-url}/eureka
     healthcheck:
       enabled: true
   instance:
